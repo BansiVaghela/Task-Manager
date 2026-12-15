@@ -1,15 +1,27 @@
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException, Depends, status
 from sqlalchemy.orm import Session
 
-from database import get_db
+from database import Base, engine, get_db
 from models import Task as TaskModel
 from schemas import TaskCreate, TaskResponse
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Create database tables if they don't exist
+    Base.metadata.create_all(bind=engine)
+
+    yield
+
 
 app = FastAPI(
     title="DevOps Task Manager",
     description="A task management API built with FastAPI and PostgreSQL",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 
